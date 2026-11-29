@@ -130,6 +130,66 @@ namespace FieldService.Web.Data.Migrations
                     b.ToTable("AssetStatusHistory");
                 });
 
+            modelBuilder.Entity("FieldService.Web.Domain.AuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("CustomerAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("EntityVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("SiteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OccurredAt");
+
+                    b.HasIndex("TenantId", "EntityType", "EntityId");
+
+                    b.ToTable("AuditEvents");
+                });
+
             modelBuilder.Entity("FieldService.Web.Domain.CustomerAccount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -150,6 +210,68 @@ namespace FieldService.Web.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("CustomerAccounts");
+                });
+
+            modelBuilder.Entity("FieldService.Web.Domain.RoleGrant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CustomerAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("GrantedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GrantedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("PrincipalId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RevokedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("ScopeType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid?>("SiteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TechnicianId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "PrincipalId");
+
+                    b.HasIndex("TenantId", "TechnicianId");
+
+                    b.HasIndex("TenantId", "CustomerAccountId", "SiteId");
+
+                    b.ToTable("RoleGrants", t =>
+                        {
+                            t.HasCheckConstraint("CK_RoleGrant_Scope", "(\"ScopeType\" = 'Tenant' AND \"CustomerAccountId\" IS NULL AND \"SiteId\" IS NULL AND \"TechnicianId\" IS NULL) OR (\"ScopeType\" = 'Customer' AND \"CustomerAccountId\" IS NOT NULL AND \"SiteId\" IS NULL AND \"TechnicianId\" IS NULL) OR (\"ScopeType\" = 'Site' AND \"CustomerAccountId\" IS NOT NULL AND \"SiteId\" IS NOT NULL AND \"TechnicianId\" IS NULL) OR (\"ScopeType\" = 'Technician' AND \"TechnicianId\" IS NOT NULL AND \"CustomerAccountId\" IS NULL AND \"SiteId\" IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("FieldService.Web.Domain.ServiceAsset", b =>
@@ -233,6 +355,75 @@ namespace FieldService.Web.Data.Migrations
                     b.ToTable("Sites");
                 });
 
+            modelBuilder.Entity("FieldService.Web.Domain.Team", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Teams");
+                });
+
+            modelBuilder.Entity("FieldService.Web.Domain.TeamMember", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TechnicianId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TenantId", "TeamId", "TechnicianId");
+
+                    b.HasIndex("TenantId", "TechnicianId");
+
+                    b.ToTable("TeamMembers");
+                });
+
+            modelBuilder.Entity("FieldService.Web.Domain.Technician", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("PrincipalId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Technicians");
+                });
+
             modelBuilder.Entity("FieldService.Web.Domain.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -282,6 +473,15 @@ namespace FieldService.Web.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("FieldService.Web.Domain.AuditEvent", b =>
+                {
+                    b.HasOne("FieldService.Web.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FieldService.Web.Domain.CustomerAccount", b =>
                 {
                     b.HasOne("FieldService.Web.Domain.Tenant", null)
@@ -289,6 +489,33 @@ namespace FieldService.Web.Data.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FieldService.Web.Domain.RoleGrant", b =>
+                {
+                    b.HasOne("FieldService.Web.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FieldService.Web.Domain.CustomerAccount", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerAccountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FieldService.Web.Domain.Technician", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TechnicianId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FieldService.Web.Domain.Site", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerAccountId", "SiteId")
+                        .HasPrincipalKey("TenantId", "CustomerAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("FieldService.Web.Domain.ServiceAsset", b =>
@@ -314,6 +541,41 @@ namespace FieldService.Web.Data.Migrations
                         .WithMany()
                         .HasForeignKey("TenantId", "CustomerAccountId")
                         .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FieldService.Web.Domain.Team", b =>
+                {
+                    b.HasOne("FieldService.Web.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FieldService.Web.Domain.TeamMember", b =>
+                {
+                    b.HasOne("FieldService.Web.Domain.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TeamId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FieldService.Web.Domain.Technician", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TechnicianId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FieldService.Web.Domain.Technician", b =>
+                {
+                    b.HasOne("FieldService.Web.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
